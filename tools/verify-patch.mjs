@@ -1,0 +1,75 @@
+// Verify cordis.patch.yml: every inserted row has a unique id, and every `name`
+// points at a file that exists relative to the package root.
+//
+// Run with: node tools/verify-patch.mjs
+// Uses node's built-in modules only — a minimal line-based YAML check.
+
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+const ROOT = join(import.meta.dirname, '..')
+const PATCH = join(ROOT, 'cordis.patch.yml')
+
+const text = readFileSync(PATCH, 'utf8')
+const lines = text.split('\n')
+
+const rows = []
+let inInsert = false
+for (const line of lines) {
+  if (/^-\s+insert:\s*$/.test(line)) {
+    inInsert = true
+    continue
+  }
+  if (!inInsert) continue
+  if (/^\S/.test(line) && !/^-\s+insert/.test(line)) {
+    inInsert = false // dedented out of the insert block (comment lines start with #)
+    continue
+  }
+  const idMatch = line.match(/^(\s*)- id:\s+(\S+)\s*$/)
+  if (idMatch) {
+    rows.push({ id: idMatch[2], name: undefined, line: rows.length + 1 })
+    continue
+  }
+  const nameMatch = line.match(/^\s+name:\s+['"]?([^'"]+)['"]?\s*$/)
+  if (nameMatch && rows.length > 0 && rows[rows.length - 1].name === undefined) {
+    rows[rows.length - 1].name = nameMatch[1]
+  }
+}
+
+let failures = 0
+const fail = (msg) => { failures++; console.error(`FAIL  ${msg}`) }
+
+if (rows.length === 0) {
+  fail('cordis.patch.yml: no inserted rows found under `- insert:`')
+}
+
+const seen = new Set()
+for (const row of rows) {
+  if (seen.has(row.id)) {
+    fail(`duplicate row id "${row.id}"`)
+  }
+  seen.add(row.id)
+  if (!row.name) {
+    fail(`row "${row.id}" has no name:`)
+    continue
+  }
+  // name is a package spec like 'dsh-crew-flow/host/memory.js'; the part after
+  // the package name is the file path inside this package.
+  const pathPart = row.name.split('/').slice(1).join('/')
+  if (!pathPart) {
+    fail(`row "${row.id}" name "${row.name}" has no file path`)
+    continue
+  }
+  const file = join(ROOT, pathPart)
+  if (!existsSync(file)) {
+    fail(`row "${row.id}" name "${row.name}" -> missing file ${file}`)
+    continue
+  }
+  console.log(`ok    row "${row.id}" -> ${row.name}`)
+}
+
+if (failures > 0) {
+  console.error(`verify-patch: ${failures} failure(s)`)
+  process.exit(1)
+}
+console.log('verify-patch: patch OK')

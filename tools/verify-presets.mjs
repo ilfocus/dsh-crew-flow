@@ -1,0 +1,78 @@
+// Verify the structure of every shipped expert preset under preset/.
+//
+// Run with: node tools/verify-presets.mjs
+// Uses node's built-in modules only — a minimal line-based YAML check instead
+// of pulling a YAML dependency into a plugin that otherwise has none.
+
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
+
+const PRESET_ROOT = join(import.meta.dirname, '..', 'preset')
+
+/** All preset ids that must exist, mirroring package.json's dsh.desktop.presets. */
+const EXPECTED = ['ios-engineer', 'backend-python', 'web-frontend']
+
+let failures = 0
+
+function fail(file, reason) {
+  failures++
+  console.error(`FAIL  ${file}: ${reason}`)
+}
+
+function pass(file, detail) {
+  console.log(`ok    ${file}${detail ? ` — ${detail}` : ''}`)
+}
+
+/** Extract a plain `key: value` scalar from YAML-ish text, or undefined. */
+function scalar(text, key) {
+  const re = new RegExp(`^${key}:\\s*(\\S.*)$`, 'm')
+  const m = text.match(re)
+  return m ? m[1].trim() : undefined
+}
+
+const entries = readdirSync(PRESET_ROOT, { withFileTypes: true })
+const present = entries.filter((e) => e.isDirectory()).map((e) => e.name).sort()
+
+for (const expected of EXPECTED) {
+  if (!present.includes(expected)) {
+    fail(`preset/${expected}`, 'directory missing')
+    continue
+  }
+}
+
+for (const name of present) {
+  const dir = join(PRESET_ROOT, name)
+
+  const presetFile = join(dir, 'preset.yml')
+  if (!existsSync(presetFile)) {
+    fail(`preset/${name}/preset.yml`, 'missing')
+  } else {
+    const text = readFileSync(presetFile, 'utf8')
+    const presetName = scalar(text, 'name')
+    if (!presetName) fail(`preset/${name}/preset.yml`, 'no non-empty `name:`')
+    const order = scalar(text, 'order')
+    if (order === undefined || !/^\d+$/.test(order)) {
+      fail(`preset/${name}/preset.yml`, `\`order\` must be a whole number (got ${String(order)})`)
+    } else {
+      pass(`preset/${name}/preset.yml`, `name=${presetName}, order=${order}`)
+    }
+  }
+
+  const agentFile = join(dir, 'agent.cordis.yml')
+  if (!existsSync(agentFile)) {
+    fail(`preset/${name}/agent.cordis.yml`, 'missing')
+    continue
+  }
+  const agentText = readFileSync(agentFile, 'utf8')
+  if (!/- id: persona\b/.test(agentText)) {
+    fail(`preset/${name}/agent.cordis.yml`, 'no `- id: persona` row')
+  } else {
+    pass(`preset/${name}/agent.cordis.yml`, 'has persona row')
+  }
+}
+
+if (failures > 0) {
+  console.error(`verify-presets: ${failures} failure(s)`)
+  process.exit(1)
+}
+console.log('verify-presets: all presets OK')
