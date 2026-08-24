@@ -1,0 +1,63 @@
+{
+  "name": "dsh-crew-flow",
+  "version": "0.1.0",
+  "type": "module",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "desktop": {
+      "presets": [
+        {
+          "id": "ios-engineer",
+          "path": "./preset/ios-engineer"
+        },
+        {
+          "id": "backend-python",
+          "path": "./preset/backend-python"
+        },
+        {
+          "id": "web-frontend",
+          "path": "./preset/web-frontend"
+        }
+      ]
+    }
+  },
+  "description": "DeepSeek Harness (dsh) plugin: a personal coding workbench — expert agent presets (iOS engineer, backend Python, web frontend) plus a project-memory tool so every expert session reads and writes one shared memory for the project.",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "deepseek-harness-plugin",
+    "agent-preset",
+    "expert",
+    "project-memory",
+    "workbench"
+  ],
+  "license": "MIT",
+  "author": "bimol",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node tools/verify-memory-core.mjs && node tools/verify-presets.mjs && node tools/verify-patch.mjs && bash qa/run-all.sh"
+  },
+  "exports": {
+    "./host/memory.js": "./host/memory.js",
+    "./host/presets.js": "./host/presets.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "preset",
+    "host",
+    "lib",
+    "cordis.patch.yml",
+    "README.md",
+    "README-zh.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "peerDependencies": {
+    "@deepseek-ai/dsh-tools": "*"
+  }
+}

@@ -1,0 +1,27 @@
+# dsh-crew-flow bundle patch — mounts the two HOST-plane plugins.
+# Applied when this package is listed in a dsh profile's `dsh.profile.bundles`
+# (i.e. after `dsh plugin --profile web add <path-to-this-package>`).
+#
+# Rows are addressed by id, so a personal cordis.patch.yml can override or
+# disable either of them.
+#
+#   dsh-crew-flow-memory    the project-memory tools
+#                           (memory_read / memory_append / memory_search /
+#                           memory_status), registered for every session
+#   dsh-crew-flow-presets   installs the three expert agent presets into
+#                           $DSH_HOME/.agent-presets
+- insert:
+    - id: dsh-crew-flow-memory
+      name: 'dsh-crew-flow/host/memory.js'
+      # config:
+      #   # Where the memory files live, relative to the session cwd.
+      #   # Default: '.dsh-memory'
+      #   dirName: '.dsh-memory'
+
+    - id: dsh-crew-flow-presets
+      name: 'dsh-crew-flow/host/presets.js'
+      # config:
+      #   # Set false to stop the plugin writing the three expert presets into
+      #   # $DSH_HOME/.agent-presets. A preset folder this plugin did not write
+      #   # is never touched, whatever this says.
+      #   installPresets: true
