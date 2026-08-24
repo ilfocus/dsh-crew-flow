@@ -1,0 +1,8 @@
+name: iOS 工程师
+description: >-
+  iOS 工程师专家:Swift / SwiftUI / UIKit、Xcode 构建与模拟器调试,遵守 Apple 平台惯例。
+order: 5
+
+# Kept for humans, not read by dsh: which dsh preset this was copied from, so a
+# later re-copy has a starting point.
+# derivedFrom: @deepseek-ai/dsh config/agent-presets/code (dsh-crew-flow 0.1.0)

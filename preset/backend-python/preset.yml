@@ -1,0 +1,8 @@
+name: 后端 Python
+description: >-
+  后端工程师专家:Python、FastAPI / Django、数据库与 API 设计,注重正确性、安全性与可维护性。
+order: 6
+
+# Kept for humans, not read by dsh: which dsh preset this was copied from, so a
+# later re-copy has a starting point.
+# derivedFrom: @deepseek-ai/dsh config/agent-presets/code (dsh-crew-flow 0.1.0)
