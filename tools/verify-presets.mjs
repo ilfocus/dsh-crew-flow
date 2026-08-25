@@ -82,6 +82,18 @@ for (const name of present) {
   } else {
     pass(`preset/${name}/agent.cordis.yml`, 'has persona row')
   }
+
+  // The persona must drive the per-expert memory wiki: recall on session start
+  // and distill on wrap-up. The expert id inside the persona text must match
+  // the preset folder name, so a mis-named copy is caught here.
+  const expertMemoryOk = new RegExp(`expert_memory_read\\(${name}, index\\)`).test(agentText)
+    && /expert_memory_append/.test(agentText)
+    && /expert_memory_search/.test(agentText)
+  if (!expertMemoryOk) {
+    fail(`preset/${name}/agent.cordis.yml`, 'persona missing the expert_memory recall/distill conventions')
+  } else {
+    pass(`preset/${name}/agent.cordis.yml`, 'persona drives the expert memory wiki')
+  }
 }
 
 if (failures > 0) {

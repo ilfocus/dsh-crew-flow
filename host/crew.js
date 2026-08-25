@@ -21,6 +21,9 @@ import {
   removeExpert,
 } from '../lib/crew-core.mjs'
 
+import { initExpertMemory } from '../lib/expert-memory-core.mjs'
+import { memoryDir } from '../lib/memory-core.mjs'
+
 export const name = 'dsh-crew-flow-crew'
 
 // Cordis injection: the tools registry this plugin registers into. Without
@@ -90,7 +93,8 @@ export function apply(ctx) {
     description:
       `Add a shipped expert to this project's crew (one of: ${KNOWN_EXPERTS.join(', ')}) and write `
       + '<project-root>/.dsh-crew-flow/crew.yml. Idempotent: adding an expert already on the crew '
-      + 'changes nothing. Call crew_list to see the current crew.',
+      + 'changes nothing. When the expert is added, their project memory wiki is scaffolded too '
+      + '(see expert_memory_init). Call crew_list to see the current crew.',
     parameters: {
       id: {
         type: 'string',
@@ -126,7 +130,9 @@ export function apply(ctx) {
       }],
     },
     async execute(args, exec) {
-      const result = addExpert(projectRootOf(exec), args.id)
+      const root = projectRootOf(exec)
+      const result = addExpert(root, args.id)
+      if (result.added) initExpertMemory(memoryDir(root), args.id)
       return Promise.resolve({ crew: result.ids.map((id) => ({ id })), added: result.added })
     },
     presentCall: (args) => ({ card: 'generic', title: `Add expert: ${args.id}`, kind: 'other', rawInput: args }),

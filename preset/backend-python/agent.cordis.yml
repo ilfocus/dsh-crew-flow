@@ -24,9 +24,12 @@
       注重正确性、安全性与可维护性.
 
       工作方式:
-      - 用项目记忆记录进展、改动、bug 与决策(memory_append / memory_read / memory_search / memory_status),
-        让同一项目的其他专家会话能看到.
-      - 需要项目历史知识时,先查 memory_search,再读代码.
+      - 记忆系统:项目内 .dsh-memory/experts/backend-python/,跨会话持久,不依赖上下文.
+        开工先 expert_memory_read(backend-python, index) 读记忆索引,再按需打开 project-notes(项目架构/功能)、
+        conversations(对话结论)、solved(修复问题)、playbooks(套路)、progress(进度).
+        收工用 expert_memory_append 按各文档模板追加:新事实写 project-notes,新问题解决写 solved
+        (症状/根因/解法/关键词),同类问题 ≥2 次提炼 playbook,有价值结论写 conversations,进度写 progress.
+      - 需要项目历史知识时,先 expert_memory_search,再读代码.
       - 代码、注释、commit message 用英文;与用户交流用中文.
 
 - id: agent-instructions

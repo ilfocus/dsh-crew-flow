@@ -47,3 +47,14 @@
 - **项目 crew(项目级)**:`<项目根>/.dsh-crew-flow/crew.yml` 声明本项目由哪些专家参与,配套 `crew_list` / `crew_add` / `crew_remove` 三个工具,id 走白名单(`KNOWN_EXPERTS`,与 `preset/` 目录硬对齐,有校验)。`memory_append` 增加可选 `expert` 参数,记忆条目归属到具体专家,写成 `- <时间戳> [<专家>] <内容>`。
 
 不碰 dsh 原生 session/preset 流程;crew 是纯项目文件,进 git 随项目走。验证侧新增 `verify-crew-core.mjs`、`verify-presets.mjs` 加白名单一致性检查、QA T-05。
+
+## 补充:专家记忆 wiki(0.3.0)
+
+参照 crew 项目(`~/github/crew`,per-agent 记忆:index + project-notes + solved + playbooks)重构记忆系统为**按专家的 wiki**,落地项目空间:
+
+- **布局**:`<项目根>/.dsh-memory/experts/<专家>/` 下六个文档——`MEMORY.md`(索引:开工召回/收工蒸馏规则 + 相对链接)、`project-notes.md`(项目架构/功能知识)、`conversations.md`(对话结论蒸馏)、`solved.md`(修复问题:症状/根因/解法)、`playbooks.md`(套路,同类 ≥2 次升格)、`progress.md`(该专家进度)。覆盖用户四类记忆需求:架构/功能、对话、修复问题、进度。
+- **自动生成**:① `crew_add` 加入项目即生成;② `expert_memory_read` / `expert_memory_append` 对未生成目录惰性幂等生成——第一次跟该专家对话,记忆系统自动出现,无需手动建。
+- **工具**:新增 `expert_memory_init` / `read` / `append` / `search` / `status` 五个工具(新 HOST 插件 `dsh-crew-flow-expert-memory`)。`expert` 与 `doc` 均白名单(`KNOWN_EXPERTS` / `EXPERT_DOCS`),路径全由 cwd 派生;搜索不触发生成。
+- **不依赖上下文的机制**:专家 persona 固定要求"开工先读自己 MEMORY.md 索引,按需打开链接文档;收工按模板蒸馏"。知识在文件系统,会话间共享。
+- **兼容**:平铺共享 `memory_*` 四文件保留,标记为 legacy,不再作为主记忆路径。
+- 验证:新增 `verify-expert-memory-core.mjs`、`verify-presets.mjs` 校验 persona 驱动记忆约定、QA T-06(wiki 生命周期 + host 工具层 + crew_add 联动)。

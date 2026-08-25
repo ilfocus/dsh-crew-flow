@@ -5,12 +5,17 @@
 # Rows are addressed by id, so a personal cordis.patch.yml can override or
 # disable either of them.
 #
-#   dsh-crew-flow-memory    the project-memory tools
+#   dsh-crew-flow-memory    the shared project-memory tools
 #                           (memory_read / memory_append / memory_search /
 #                           memory_status), registered for every session
 #   dsh-crew-flow-crew      the project-crew tools
 #                           (crew_list / crew_add / crew_remove), registered
 #                           for every session
+#   dsh-crew-flow-expert-memory
+#                           the per-expert memory wiki tools
+#                           (expert_memory_init / expert_memory_read /
+#                           expert_memory_append / expert_memory_search /
+#                           expert_memory_status), registered for every session
 #   dsh-crew-flow-presets   installs the three expert agent presets into
 #                           $DSH_HOME/.agent-presets
 - insert:
@@ -23,6 +28,14 @@
 
     - id: dsh-crew-flow-crew
       name: 'dsh-crew-flow/host/crew.js'
+
+    - id: dsh-crew-flow-expert-memory
+      name: 'dsh-crew-flow/host/expert-memory.js'
+      # config:
+      #   # Where the expert memory wikis live, relative to the session cwd.
+      #   # Must match dsh-crew-flow-memory's dirName.
+      #   # Default: '.dsh-memory'
+      #   dirName: '.dsh-memory'
 
     - id: dsh-crew-flow-presets
       name: 'dsh-crew-flow/host/presets.js'

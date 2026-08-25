@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.3.0 — 2026-08-25
+
+Per-expert memory wiki, modeled on the crew project's per-agent memory:
+
+- Each expert gets a memory wiki at `<project-root>/.dsh-memory/experts/<id>/`,
+  scaffolded lazily by the first memory call from that expert's session (and
+  immediately by `crew_add`): `MEMORY.md` index (recall/distill rules + links),
+  `project-notes` (architecture/function knowledge), `conversations`
+  (distilled session conclusions), `solved` (fixed problems), `playbooks`
+  (reusable procedures, ≥2 occurrences), `progress`. Knowledge persists in
+  files, not in the LLM context window.
+- New tools (new HOST plugin `dsh-crew-flow-expert-memory`): `expert_memory_init`,
+  `expert_memory_read`, `expert_memory_append`, `expert_memory_search`,
+  `expert_memory_status`. `expert` and `doc` are both whitelisted; paths are
+  derived from the session cwd. Searching never scaffolds a wiki.
+- The three preset personas now drive the wiki: recall (read own index first)
+  and distill (append facts / solved / progress on wrap-up).
+- The flat shared `memory_*` tools stay, marked as legacy compatibility.
+- Checks: `tools/verify-expert-memory-core.mjs` (new), `verify-presets.mjs`
+  now checks each persona drives the expert memory wiki, and QA gains T-06
+  (wiki lifecycle + host tool layer + crew_add scaffolding).
+
 ## 0.2.0 — 2026-08-25
 
 Project crew + attributed memory:

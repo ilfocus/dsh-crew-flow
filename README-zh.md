@@ -1,24 +1,39 @@
 # dsh-crew-flow(个人编码工作台)
 
-> **版本 0.2.0。**
+> **版本 0.3.0。**
 
-一个 DeepSeek Harness (dsh) 插件:个人编码工作台。它给你一个小型专家库、一份**项目级 crew 设置**,以及每个专家会话都能读写的一份**项目级共享记忆**。
+一个 DeepSeek Harness (dsh) 插件:个人编码工作台。它给你一个小型专家库、一份**项目级 crew 设置**,以及一套**按专家的记忆 wiki**——每个专家的项目知识持久化在文件里,不依赖大模型上下文窗口。
 
-本版本在基础功能之上新增 **项目 crew**:一种项目级设置,声明哪些已内置专家参与本项目的建设;记忆条目也支持归属到具体专家。
+本版本新增 **专家记忆 wiki**:参照 crew 项目(`memory/<agent>/MEMORY.md` + project-notes + solved + playbooks)的 per-agent 记忆系统。第一次跟某个专家对话时自动生成。
 
 ## 它是什么
 
 - **专家预设** —— `ios-engineer`、`backend-python`、`web-frontend`。每个都是带领域 persona 的 dsh agent preset,基于 dsh 自带的 `code` preset 骨架改造。全局安装进 dsh 的预设列表,一次装好、当"角色库"用;开会话时选一个即可。
 - **项目 crew** —— 本项目由哪些专家参与,按项目设置在 `<项目根>/.dsh-crew-flow/crew.yml`:
   - `crew_list` —— 查看本项目 crew;
-  - `crew_add(id)` —— 加入一个已内置专家(幂等);
+  - `crew_add(id)` —— 加入一个已内置专家(幂等;同时生成该专家的记忆 wiki);
   - `crew_remove(id)` —— 移出一个专家。
-- **项目记忆** —— 每个会话都能调用的四个工具:
-  - `memory_read(kind[, topic])` —— 读一类记忆文件(`progress` / `changes` / `bugs` / `decisions`),可按主题过滤;
-  - `memory_append(kind, entry[, expert])` —— 追加一行带时间戳的记录,可选归属到某个 crew 专家(记为 `[expert]`);
-  - `memory_search(query)` —— 跨四个文件搜索;
-  - `memory_status()` —— 哪些文件存在、各有多少行。
-- 记忆存在 `<项目根>/.dsh-memory/` —— 在你的工作目录里,随项目走,可进版本库。crew 配置在 `<项目根>/.dsh-crew-flow/crew.yml`,同样随项目走。
+- **专家记忆 wiki** —— 每个专家一份,落在 `<项目根>/.dsh-memory/experts/<专家>/`,第一次跟该专家对话时自动生成:
+  - `expert_memory_init(expert)` —— 提前生成某专家的 wiki(幂等);
+  - `expert_memory_read(expert, doc)` —— 读某篇文档;
+  - `expert_memory_append(expert, doc, entry)` —— 追加一行带时间戳的记录;
+  - `expert_memory_search(query[, expert])` —— 搜一个专家的 wiki,或全部;
+  - `expert_memory_status()` —— 哪些专家的 wiki 已存在、各多少行。
+
+  每份 wiki 是一个 markdown 文档集合,由索引页链接起来:
+
+  ```
+  .dsh-memory/experts/<专家>/
+  ├── MEMORY.md            # 索引 —— 召回/蒸馏规则 + 指向各文档的链接
+  ├── project-notes.md     # 项目架构与功能知识
+  ├── conversations.md     # 开发过程对话的结论蒸馏
+  ├── solved.md            # 修复过的问题(症状/根因/解法)
+  ├── playbooks.md         # 可复用套路(同类问题 ≥2 次提炼)
+  └── progress.md          # 该专家的项目进度
+  ```
+
+  专家 persona 会要求它**开工召回**(先读自己的索引,按需打开链接文档)、**收工蒸馏**(按各文档模板追加新事实/solved/进度)。因为知识全在文件里,新会话直接读文件就能"想起来",不需要上下文窗口一直背着。
+- **旧共享记忆** —— `memory_read` / `memory_append` / `memory_search` / `memory_status`,读写 `.dsh-memory/` 下平铺的 `progress` / `changes` / `bugs` / `decisions` 四文件。保留用于兼容;主记忆路径已切换到专家记忆 wiki。
 
 ## 安装
 
@@ -36,19 +51,19 @@ dsh plugin --profile web add <本包路径>
 
 ```
 crew_add ios-engineer
-crew_add backend-python
-crew_list
-memory_append bugs "iOS 17 上登录返回 401" expert=ios-engineer
-memory_read bugs
-memory_search "401"
-memory_status
+expert_memory_read ios-engineer index
+expert_memory_append ios-engineer project-notes "技术栈: Swift + SwiftUI,登录模块在 auth/"
+expert_memory_append ios-engineer solved "| 症状: iOS17 登录 401 | 根因: 证书过期 | 解法: 重签 | 关键词: 401"
+expert_memory_append ios-engineer progress "| 阶段: 登录模块 | 状态: 进行中 | 下一步: OAuth2"
+expert_memory_search 401
+expert_memory_status
 ```
 
-每次 `crew_add` 会把项目 crew 写到 `.dsh-crew-flow/crew.yml`。每次 `memory_append` 会向 `.dsh-memory/` 下对应文件写一行 `- <时间戳> [<专家>] <内容>`。同一项目的另一个专家会话读到的是同一批文件——这就是共享的、有归属的记忆。
+第一次 `expert_memory_read` 会自动生成 wiki;`crew_add` 更早——专家一加入项目就有整套记忆。追加的条目按各文档头部模板写成带时间戳的一行。
 
 ## 配置
 
-设置在 profile 的 `cordis.patch.yml` 里,行 id 分别为 `dsh-crew-flow-memory`(改记忆目录名)与 `dsh-crew-flow-presets`(关闭预设安装)。crew 配置是项目级的:直接编辑 `.dsh-crew-flow/crew.yml`,或用 `crew_*` 工具。
+设置在 profile 的 `cordis.patch.yml` 里,行 id 分别为 `dsh-crew-flow-memory`(旧共享记忆目录名)、`dsh-crew-flow-expert-memory`(专家 wiki 目录名,需与前者保持一致)与 `dsh-crew-flow-presets`(关闭预设安装)。crew 配置是项目级的:直接编辑 `.dsh-crew-flow/crew.yml`,或用 `crew_*` 工具。
 
 ## 开发
 
