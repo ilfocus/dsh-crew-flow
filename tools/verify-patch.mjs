@@ -65,6 +65,16 @@ for (const row of rows) {
     fail(`row "${row.id}" name "${row.name}" -> missing file ${file}`)
     continue
   }
+  // A referenced host plugin must declare its Cordis name, and must declare
+  // the `tools` injection when it touches ctx.tools — forgetting `inject`
+  // fails the whole profile at boot (dsh-crew-flow hit this in 0.1.0).
+  const source = readFileSync(file, 'utf8')
+  if (!/export\s+const\s+name\s*=/.test(source)) {
+    fail(`row "${row.id}" -> ${row.name} declares no \`export const name\``)
+  }
+  if (/ctx\.tools/.test(source) && !/export\s+const\s+inject\s*=\s*\[[^\]]*'tools'/.test(source)) {
+    fail(`row "${row.id}" -> ${row.name} uses ctx.tools but does not declare \`inject = ['tools']\``)
+  }
   console.log(`ok    row "${row.id}" -> ${row.name}`)
 }
 

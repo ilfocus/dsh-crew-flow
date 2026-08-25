@@ -25,6 +25,10 @@ import {
 
 export const name = 'dsh-crew-flow-memory'
 
+// Cordis injection: the tools registry this plugin registers into. Without
+// this declaration `ctx.tools` is unavailable and the plugin fails to load.
+export const inject = ['tools']
+
 /**
  * The memory root for the calling agent, or a clear error when there is none.
  * @param {import('@deepseek-ai/dsh-tools').ToolRunContext} exec
