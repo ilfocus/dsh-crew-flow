@@ -60,6 +60,21 @@ try {
   assert.throws(() => appendMemory(root, 'bugs', ''), /entry/, 'append rejects an empty entry')
   assert.throws(() => appendMemory(root, 'bugs', 'a\nb'), /single line/, 'append rejects a multi-line entry')
 
+  // ── expert attribution ─────────────────────────────────────────────────────
+  const attributed = appendMemory(root, 'bugs', 'retry now covers the 401', undefined, 'ios-engineer')
+  assert.match(attributed, /\[ios-engineer\] retry now covers the 401/, 'attributed entry carries [expert]')
+  const attributedDisk = readFileSync(join(root, 'bugs.md'), 'utf8')
+  assert.match(
+    attributedDisk,
+    /^\- \d{4}-\d{2}-\d{2}T.* \[ios-engineer\] retry now covers the 401\n$/m,
+    'attributed line on disk is - <stamp> [expert] <entry>',
+  )
+  assert.throws(
+    () => appendMemory(root, 'bugs', 'x', undefined, 'nope'),
+    /unknown expert/,
+    'append rejects an unknown expert id',
+  )
+
   // ── searchMemory ───────────────────────────────────────────────────────────
   appendMemory(root, 'progress', 'phase 1 done — API contract agreed')
   const hits = searchMemory(root, '401')
@@ -76,7 +91,7 @@ try {
   const bugs = status.find(s => s.kind === 'bugs')
   const progress = status.find(s => s.kind === 'progress')
   assert.equal(bugs.exists, true, 'status sees bugs.md')
-  assert.equal(bugs.lines, 2, 'status counts non-empty lines of bugs.md')
+  assert.equal(bugs.lines, 3, 'status counts non-empty lines of bugs.md')
   assert.equal(progress.exists, true, 'status sees progress.md')
   assert.equal(progress.lines, 1, 'status counts progress.md lines')
   assert.equal(status.length, 4, 'status lists all four kinds')

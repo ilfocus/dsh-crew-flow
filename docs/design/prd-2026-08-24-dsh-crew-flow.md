@@ -38,3 +38,12 @@
   - DSH 自带 `apps/cli/config/agent-presets/code/agent.cordis.yml`(骨架)、`packages/todo/tool-todo/src/index.ts`(defineTool 用法)。
 - **知名限制**:本机 `dsh` CLI 不在 PATH,安装与真机验证步骤由用户手动执行(文档给出命令);verify 脚本只能测核心逻辑与结构,工具在 DSH 运行时内的调用走用户验证。
 - **版本记录**:无其他候选;runner-up 为 TypeScript,因构建链路且 dsh-crew 已证明纯 JS 可行而未选。
+
+## 补充:项目 crew(0.2.0)
+
+基础功能 0.1.0 把三个专家预设装进全局 roster,等于"这台机器上所有项目都有这三个专家",与"一个项目一个 crew"的语义冲突。0.2.0 据此拆成两层:
+
+- **角色库(全局)**:`host/presets.js` 保持全局安装,三个专家可复用的 persona/工具集,像字体库。不承担项目语义。
+- **项目 crew(项目级)**:`<项目根>/.dsh-crew-flow/crew.yml` 声明本项目由哪些专家参与,配套 `crew_list` / `crew_add` / `crew_remove` 三个工具,id 走白名单(`KNOWN_EXPERTS`,与 `preset/` 目录硬对齐,有校验)。`memory_append` 增加可选 `expert` 参数,记忆条目归属到具体专家,写成 `- <时间戳> [<专家>] <内容>`。
+
+不碰 dsh 原生 session/preset 流程;crew 是纯项目文件,进 git 随项目走。验证侧新增 `verify-crew-core.mjs`、`verify-presets.mjs` 加白名单一致性检查、QA T-05。

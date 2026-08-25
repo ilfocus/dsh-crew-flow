@@ -23,6 +23,10 @@ import {
   memoryStatus,
 } from '../lib/memory-core.mjs'
 
+import { KNOWN_EXPERTS } from '../lib/crew-core.mjs'
+
+const EXPERT_ENUM = [...KNOWN_EXPERTS]
+
 export const name = 'dsh-crew-flow-memory'
 
 // Cordis injection: the tools registry this plugin registers into. Without
@@ -98,7 +102,9 @@ export function apply(ctx, config) {
     description:
       'Append one timestamped line to a project memory file (progress | changes | bugs | decisions) '
       + 'under <project-root>/.dsh-memory/. Creates the folder and file as needed. '
-      + 'The entry must be a single line. Returns the file content after the append. '
+      + 'The entry must be a single line. Optionally attribute it to a crew expert with `expert` '
+      + `(one of: ${EXPERT_ENUM.join(' | ')}), written as "[id]" after the timestamp. `
+      + 'Returns the file content after the append. '
       + 'Use this to record progress, code changes, bugs and decisions so every expert session on this project sees them.',
     parameters: {
       kind: {
@@ -111,6 +117,11 @@ export function apply(ctx, config) {
         type: 'string',
         required: true,
         description: 'One line of text to record, e.g. "login fails on iOS 17 with a 401".',
+      },
+      expert: {
+        type: 'string',
+        enum: EXPERT_ENUM,
+        description: `Optional: the crew expert this entry is attributed to, one of: ${EXPERT_ENUM.join(', ')}.`,
       },
     },
     output: {
@@ -125,7 +136,7 @@ export function apply(ctx, config) {
     },
     async execute(args, exec) {
       const root = memoryRootOf(exec, dirName)
-      const content = appendMemory(root, args.kind, args.entry)
+      const content = appendMemory(root, args.kind, args.entry, undefined, args.expert)
       return Promise.resolve({ content })
     },
     presentCall: (args) => ({ card: 'generic', title: `Append memory: ${args.kind}`, kind: 'other', rawInput: args }),

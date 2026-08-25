@@ -7,6 +7,8 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
+import { KNOWN_EXPERTS } from '../lib/crew-core.mjs'
+
 const PRESET_ROOT = join(import.meta.dirname, '..', 'preset')
 
 /** All preset ids that must exist, mirroring package.json's dsh.desktop.presets. */
@@ -32,6 +34,17 @@ function scalar(text, key) {
 
 const entries = readdirSync(PRESET_ROOT, { withFileTypes: true })
 const present = entries.filter((e) => e.isDirectory()).map((e) => e.name).sort()
+
+// The crew whitelist and the shipped preset folders must agree: crew_add/remove
+// and memory attribution only ever accept these ids.
+const missingFromCrew = present.filter((name) => !KNOWN_EXPERTS.includes(name))
+const missingFromPresets = EXPECTED.filter((id) => !present.includes(id))
+if (missingFromCrew.length > 0) {
+  fail('lib/crew-core.mjs', `KNOWN_EXPERTS is missing preset dir(s): ${missingFromCrew.join(', ')}`)
+}
+if (missingFromPresets.length > 0) {
+  fail('lib/crew-core.mjs', `preset dir(s) missing that KNOWN_EXPERTS expects: ${missingFromPresets.join(', ')}`)
+}
 
 for (const expected of EXPECTED) {
   if (!present.includes(expected)) {
