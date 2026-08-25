@@ -1,10 +1,10 @@
 # dsh-crew-flow(个人编码工作台)
 
-> **版本 0.3.0。**
+> **版本 0.4.0。**
 
-一个 DeepSeek Harness (dsh) 插件:个人编码工作台。它给你一个小型专家库、一份**项目级 crew 设置**,以及一套**按专家的记忆 wiki**——每个专家的项目知识持久化在文件里,不依赖大模型上下文窗口。
+一个 DeepSeek Harness (dsh) 插件:个人编码工作台。它给你一个小型专家库、一份**项目级 crew 设置**、一套**按专家的记忆 wiki**、preset 自带的行业技能,以及一个侧边栏专家面板——每个专家的项目知识持久化在文件里,不依赖大模型上下文窗口。
 
-本版本新增 **专家记忆 wiki**:参照 crew 项目(`memory/<agent>/MEMORY.md` + project-notes + solved + playbooks)的 per-agent 记忆系统。第一次跟某个专家对话时自动生成。
+本版本新增 **expert-hub 客户端面板**与 **preset skills/**:侧边栏脚部按钮打开专家库弹窗;每个专家预设附带两份 `skills/*/SKILL.md` 领域知识文件,由 skill-filesystem 注册进该预设的技能层,模型按需加载。
 
 ## 它是什么
 
@@ -34,6 +34,11 @@
 
   专家 persona 会要求它**开工召回**(先读自己的索引,按需打开链接文档)、**收工蒸馏**(按各文档模板追加新事实/solved/进度)。因为知识全在文件里,新会话直接读文件就能"想起来",不需要上下文窗口一直背着。
 - **旧共享记忆** —— `memory_read` / `memory_append` / `memory_search` / `memory_status`,读写 `.dsh-memory/` 下平铺的 `progress` / `changes` / `bugs` / `decisions` 四文件。保留用于兼容;主记忆路径已切换到专家记忆 wiki。
+- **preset 技能** —— 每个专家预设附带两份 `skills/*/SKILL.md`(带 front-matter `summary` 的精炼领域知识)。安装器把它们拷进 `$DSH_HOME/.agent-presets/<id>/skills/`,由 `skill-filesystem` 注册进该预设的技能层,模型按需当 LLM wiki 加载:
+  - `ios-engineer` —— `ios-architecture`、`swift-conventions`
+  - `backend-python` —— `python-backend`、`api-design`
+  - `web-frontend` —— `react-patterns`、`frontend-conventions`
+- **expert-hub 面板** —— 一个浏览器半 client 插件(`dsh.client`)。包声明 `dsh.client: { platform: "web", inject: ["slots"] }` 并 ship `./lib/client.js`——一份手写的、符合 `window.__ModuleLoader__.load({ id, factory })` 闭包契约的 bundle。它注册一个 `sidebar.footer.action` 条目:一个"专家库"按钮,点击弹出面板列出三个专家及其描述,并提示 `crew_*` / `expert_memory_*` 工具。host 桩件(`host/expert-hub.js`)给 Loader 一行,使 client-module 系统扫描本包并在 `/plugins/dsh-crew-flow/client.js` 提供 bundle。
 
 ## 安装
 

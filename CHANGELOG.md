@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.4.0 — 2026-08-25
+
+Expert-hub client panel + preset skills:
+
+- New **expert-hub** browser panel. The package now declares `dsh.client`
+  (`platform: "web"`) and ships `./lib/client.js` — a hand-written bundle in
+  the `window.__ModuleLoader__.load({ id, factory })` closure contract. The
+  host stub (`host/expert-hub.js`) gives the Cordis Loader a row so the
+  client-module system scans this package and serves the bundle at
+  `/plugins/dsh-crew-flow/client.js`. The bundle registers a
+  `sidebar.footer.action` entry: a "专家库" button that opens a modal listing
+  the three shipped experts and their descriptions, with a hint about the
+  `crew_*` / `expert_memory_*` tools. Expert metadata is static (embedded
+  in the bundle); no host RPC is needed for the v1 panel.
+- New **preset skills/** directories. Each expert preset now ships two
+  `skills/*/SKILL.md` files (front-matter summary + markdown body):
+  `ios-engineer` (ios-architecture, swift-conventions), `backend-python`
+  (python-backend, api-design), `web-frontend` (react-patterns,
+  frontend-conventions). The preset installer (`host/presets.js`) already
+  copies the whole preset folder recursively, so skills land in
+  `$DSH_HOME/.agent-presets/<id>/skills/` and are discovered by
+  `skill-filesystem` for that preset's sessions.
+- Checks: `tools/verify-expert-hub.mjs` (new) checks the bundle format,
+  `dsh.client` declaration, host stub, and patch row. `verify-presets.mjs`
+  now checks each preset ships at least one `skills/*/SKILL.md`. QA gains
+  T-07 (skills structure + client-bundle structure). `npm test` chain
+  includes the new verify step.
+
 ## 0.3.0 — 2026-08-25
 
 Per-expert memory wiki, modeled on the crew project's per-agent memory:

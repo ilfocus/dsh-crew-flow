@@ -9,6 +9,7 @@ import { join } from 'node:path'
 
 const ROOT = join(import.meta.dirname, '..')
 const PATCH = join(ROOT, 'cordis.patch.yml')
+const PKG = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'))
 
 const text = readFileSync(PATCH, 'utf8')
 const lines = text.split('\n')
@@ -54,14 +55,13 @@ for (const row of rows) {
     continue
   }
   // name is a package spec like 'dsh-crew-flow/host/memory.js'; the part after
-  // the package name is the file path inside this package.
+  // the package name is the file path inside this package. A bare package name
+  // (used by the expert-hub row) resolves through package.json exports["."].
   const pathPart = row.name.split('/').slice(1).join('/')
-  if (!pathPart) {
-    fail(`row "${row.id}" name "${row.name}" has no file path`)
-    continue
-  }
-  const file = join(ROOT, pathPart)
-  if (!existsSync(file)) {
+  const file = pathPart
+    ? join(ROOT, pathPart)
+    : join(ROOT, PKG.exports?.['.'] ?? '')
+  if (!file.startsWith(join(ROOT) + '/') || !existsSync(file)) {
     fail(`row "${row.id}" name "${row.name}" -> missing file ${file}`)
     continue
   }

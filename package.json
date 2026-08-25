@@ -1,6 +1,6 @@
 {
   "name": "dsh-crew-flow",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "dsh": {
     "bundle": {
@@ -21,6 +21,10 @@
           "path": "./preset/web-frontend"
         }
       ]
+    },
+    "client": {
+      "platform": "web",
+      "inject": ["@deepseek-ai/dsh-client-ui-sidebar"]
     }
   },
   "description": "DeepSeek Harness (dsh) plugin: a personal coding workbench — expert agent presets (iOS engineer, backend Python, web frontend), a per-project crew config (which experts work on this project), and a per-expert memory wiki (MEMORY.md index + project-notes / conversations / solved / playbooks / progress) so each expert persists its project knowledge in files instead of the LLM context window.",
@@ -40,16 +44,19 @@
     "node": ">=18"
   },
   "scripts": {
-    "test": "node tools/verify-crew-core.mjs && node tools/verify-memory-core.mjs && node tools/verify-expert-memory-core.mjs && node tools/verify-presets.mjs && node tools/verify-patch.mjs && bash qa/run-all.sh"
+    "test": "node tools/verify-crew-core.mjs && node tools/verify-memory-core.mjs && node tools/verify-expert-memory-core.mjs && node tools/verify-presets.mjs && node tools/verify-expert-hub.mjs && node tools/verify-patch.mjs && bash qa/run-all.sh"
   },
   "exports": {
+    ".": "./host/expert-hub.js",
     "./host/memory.js": "./host/memory.js",
     "./host/crew.js": "./host/crew.js",
     "./host/expert-memory.js": "./host/expert-memory.js",
+    "./host/expert-hub.js": "./host/expert-hub.js",
     "./host/presets.js": "./host/presets.js",
     "./lib/memory-core.mjs": "./lib/memory-core.mjs",
     "./lib/crew-core.mjs": "./lib/crew-core.mjs",
     "./lib/expert-memory-core.mjs": "./lib/expert-memory-core.mjs",
+    "./client": "./lib/client.js",
     "./package.json": "./package.json"
   },
   "files": [

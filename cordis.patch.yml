@@ -16,6 +16,21 @@
 #                           (expert_memory_init / expert_memory_read /
 #                           expert_memory_append / expert_memory_search /
 #                           expert_memory_status), registered for every session
+#   dsh-crew-flow-expert-hub
+#                           the expert-hub browser-half host stub. Its apply is
+#                           empty; the row exists so the client-module system
+#                           scans this package and discovers dsh.client, which
+#                           serves ./lib/client.js (a sidebar footer action
+#                           button that opens the expert panel) at
+#                           /plugins/dsh-crew-flow/client.js
+#
+#                           The row's name is the bare package name (not a
+#                           subpath): the client-module registry keys loader
+#                           entries by name and resolves each as a package to
+#                           find its dsh.client declaration. A subpath name is
+#                           unresolvable as a package, so the browser half would
+#                           never be served. The package root export "." points
+#                           at host/expert-hub.js for this row to load.
 #   dsh-crew-flow-presets   installs the three expert agent presets into
 #                           $DSH_HOME/.agent-presets
 - insert:
@@ -36,6 +51,13 @@
       #   # Must match dsh-crew-flow-memory's dirName.
       #   # Default: '.dsh-memory'
       #   dirName: '.dsh-memory'
+
+    - id: dsh-crew-flow-expert-hub
+      # The name must be the bare package name: the client-module registry
+      # resolves each loader entry name as a package to find its dsh.client
+      # declaration and serve the browser bundle. The package root export
+      # "." resolves to host/expert-hub.js (the empty host stub).
+      name: 'dsh-crew-flow'
 
     - id: dsh-crew-flow-presets
       name: 'dsh-crew-flow/host/presets.js'

@@ -94,6 +94,22 @@ for (const name of present) {
   } else {
     pass(`preset/${name}/agent.cordis.yml`, 'persona drives the expert memory wiki')
   }
+
+  // Each preset ships at least one industry-knowledge skill under skills/.
+  const skillsDir = join(dir, 'skills')
+  if (!existsSync(skillsDir)) {
+    fail(`preset/${name}/skills/`, 'directory missing')
+  } else {
+    const skillFolders = readdirSync(skillsDir, { withFileTypes: true })
+      .filter((e) => e.isDirectory())
+    const withSkillMd = skillFolders.filter((e) => existsSync(join(skillsDir, e.name, 'SKILL.md')))
+    if (withSkillMd.length === 0) {
+      fail(`preset/${name}/skills/`, 'no skills/*/SKILL.md found')
+    } else {
+      const names = withSkillMd.map((e) => e.name).join(', ')
+      pass(`preset/${name}/skills/`, `${withSkillMd.length} skill(s): ${names}`)
+    }
+  }
 }
 
 if (failures > 0) {

@@ -1,15 +1,17 @@
 # dsh-crew-flow
 
-> **Version 0.3.0.**
+> **Version 0.4.0.**
 
 A plugin for DeepSeek Harness (dsh): a personal coding workbench. It gives you a
-small library of expert agents, a per-project crew setting, and a per-expert
-memory wiki — so each expert persists its project knowledge in files instead of
-the LLM context window.
+small library of expert agents, a per-project crew setting, a per-expert
+memory wiki, preset-bundled industry skills, and an expert-hub sidebar panel —
+so each expert persists its project knowledge in files instead of the LLM
+context window.
 
-This release adds the **expert memory wiki**: a memory system per expert, modeled
-on the crew project (`memory/<agent>/MEMORY.md` + project-notes + solved +
-playbooks). The first conversation with an expert scaffolds it automatically.
+This release adds the **expert-hub client panel** and **preset skills/**:
+a sidebar footer button opens a modal listing the shipped experts, and each
+expert preset now bundles two `skills/*/SKILL.md` knowledge files discovered
+by the skill-filesystem for that preset's sessions.
 
 ## What it is
 
@@ -53,6 +55,24 @@ playbooks). The first conversation with an expert scaffolds it automatically.
   `memory_status` for the flat `progress` / `changes` / `bugs` / `decisions`
   files under `.dsh-memory/`. Kept for compatibility; the expert memory wiki is
   the primary memory path.
+- **Preset skills** — each expert preset ships two `skills/*/SKILL.md` files
+  (concise domain knowledge with a front-matter `summary`). The installer copies
+  them into `$DSH_HOME/.agent-presets/<id>/skills/`, where `skill-filesystem`
+  discovers them for that preset's sessions — the model loads them on demand as
+  LLM wiki entries:
+  - `ios-engineer` — `ios-architecture`, `swift-conventions`
+  - `backend-python` — `python-backend`, `api-design`
+  - `web-frontend` — `react-patterns`, `frontend-conventions`
+- **Expert-hub panel** — a browser-half client plugin (`dsh.client`). The
+  package declares `dsh.client: { platform: "web", inject: ["slots"] }` and
+  ships `./lib/client.js` — a hand-written bundle in the
+  `window.__ModuleLoader__.load({ id, factory })` closure contract. It
+  registers a `sidebar.footer.action` entry: a "专家库" button that opens a
+  modal listing the three shipped experts and their descriptions, with a hint
+  about the `crew_*` / `expert_memory_*` tools. The host stub
+  (`host/expert-hub.js`) gives the Loader a row so the client-module system
+  scans the package and serves the bundle at
+  `/plugins/dsh-crew-flow/client.js`.
 
 ## Install
 
