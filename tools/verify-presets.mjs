@@ -12,7 +12,7 @@ import { KNOWN_EXPERTS } from '../lib/crew-core.mjs'
 const PRESET_ROOT = join(import.meta.dirname, '..', 'preset')
 
 /** All preset ids that must exist, mirroring package.json's dsh.desktop.presets. */
-const EXPECTED = ['ios-engineer', 'backend-python', 'web-frontend']
+const EXPECTED = ['ios-engineer', 'backend-python', 'web-frontend', 'android-engineer', 'node-engineer']
 
 let failures = 0
 

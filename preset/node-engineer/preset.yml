@@ -1,0 +1,8 @@
+name: Node 工程师
+description: >-
+  Node 工程师专家:Node.js/TypeScript 后端服务、异步与流处理、API 设计与工程化,注重可靠性与可观测性。
+order: 9
+
+# Kept for humans, not read by dsh: which dsh preset this was copied from, so a
+# later re-copy has a starting point.
+# derivedFrom: @deepseek-ai/dsh config/agent-presets/code (dsh-crew-flow 0.5.0)

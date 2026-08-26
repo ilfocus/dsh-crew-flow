@@ -1,0 +1,8 @@
+name: Android 工程师
+description: >-
+  Android 工程师专家:Kotlin、Jetpack Compose、Android 构建与设备调试,遵守 Android 平台惯例。
+order: 8
+
+# Kept for humans, not read by dsh: which dsh preset this was copied from, so a
+# later re-copy has a starting point.
+# derivedFrom: @deepseek-ai/dsh config/agent-presets/code (dsh-crew-flow 0.5.0)

@@ -15,9 +15,9 @@ const dshHome = join(tmp, 'dsh-home')
 try {
   process.env.DSH_HOME = dshHome
 
-  // First apply: installs all three presets.
+  // First apply: installs all shipped presets.
   apply({}, {})
-  for (const id of ['ios-engineer', 'backend-python', 'web-frontend']) {
+  for (const id of ['ios-engineer', 'backend-python', 'web-frontend', 'android-engineer', 'node-engineer']) {
     const presetDir = join(dshHome, '.agent-presets', id)
     assert.equal(existsSync(join(presetDir, 'preset.yml')), true, `${id}: preset.yml installed`)
     assert.equal(existsSync(join(presetDir, 'agent.cordis.yml')), true, `${id}: agent.cordis.yml installed`)
@@ -26,7 +26,7 @@ try {
 
   // Idempotent: a second apply leaves everything in place and does not error.
   apply({}, {})
-  for (const id of ['ios-engineer', 'backend-python', 'web-frontend']) {
+  for (const id of ['ios-engineer', 'backend-python', 'web-frontend', 'android-engineer', 'node-engineer']) {
     assert.equal(existsSync(join(dshHome, '.agent-presets', id, 'preset.yml')), true, `${id}: still installed after second apply`)
   }
 

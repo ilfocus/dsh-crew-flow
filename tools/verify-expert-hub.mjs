@@ -119,14 +119,14 @@ if (!existsSync(clientPath)) {
     pass('lib/client.js', 'requires react/jsx-runtime')
   }
 
-  // Must embed the three expert ids.
-  for (const id of ['ios-engineer', 'backend-python', 'web-frontend']) {
+  // Must embed the shipped expert ids.
+  for (const id of ['ios-engineer', 'backend-python', 'web-frontend', 'android-engineer', 'node-engineer']) {
     if (!clientText.includes(id)) {
       fail('lib/client.js', `expert id "${id}" not embedded`)
     }
   }
   if (failures === 0) {
-    pass('lib/client.js', 'embeds all three expert ids')
+    pass('lib/client.js', 'embeds all shipped expert ids')
   }
 }
 

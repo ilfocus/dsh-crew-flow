@@ -27,7 +27,7 @@ function cleanup() {
 
 try {
   // ── KNOWN_EXPERTS / crewFile ───────────────────────────────────────────────
-  assert.deepEqual(KNOWN_EXPERTS, ['ios-engineer', 'backend-python', 'web-frontend'])
+  assert.deepEqual(KNOWN_EXPERTS, ['ios-engineer', 'backend-python', 'web-frontend', 'android-engineer', 'node-engineer'])
   assert.equal(crewFile('/a/b'), '/a/b/.dsh-crew-flow/crew.yml', 'crewFile pins the config path')
   assert.equal(crewFile('/a/b/'), '/a/b/.dsh-crew-flow/crew.yml', 'crewFile tolerates a trailing slash')
   assert.throws(() => crewFile(''), /non-empty/, 'crewFile rejects an empty cwd')

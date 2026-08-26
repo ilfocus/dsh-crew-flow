@@ -8,7 +8,7 @@
 
 ## 它是什么
 
-- **专家预设** —— `ios-engineer`、`backend-python`、`web-frontend`。每个都是带领域 persona 的 dsh agent preset,基于 dsh 自带的 `code` preset 骨架改造。全局安装进 dsh 的预设列表,一次装好、当"角色库"用;开会话时选一个即可。
+- **专家预设** —— `ios-engineer`、`backend-python`、`web-frontend`、`android-engineer`、`node-engineer`。每个都是带领域 persona 的 dsh agent preset,基于 dsh 自带的 `code` preset 骨架改造。全局安装进 dsh 的预设列表,一次装好、当"角色库"用;开会话时选一个即可。
 - **项目 crew** —— 本项目由哪些专家参与,按项目设置在 `<项目根>/.dsh-crew-flow/crew.yml`:
   - `crew_list` —— 查看本项目 crew;
   - `crew_add(id)` —— 加入一个已内置专家(幂等;同时生成该专家的记忆 wiki);
@@ -38,7 +38,9 @@
   - `ios-engineer` —— `ios-architecture`、`swift-conventions`
   - `backend-python` —— `python-backend`、`api-design`
   - `web-frontend` —— `react-patterns`、`frontend-conventions`
-- **expert-hub 面板** —— 一个浏览器半 client 插件(`dsh.client`)。包声明 `dsh.client: { platform: "web", inject: ["slots"] }` 并 ship `./lib/client.js`——一份手写的、符合 `window.__ModuleLoader__.load({ id, factory })` 闭包契约的 bundle。它注册一个 `sidebar.footer.action` 条目:一个"专家库"按钮,点击弹出面板列出三个专家及其描述,并提示 `crew_*` / `expert_memory_*` 工具。host 桩件(`host/expert-hub.js`)给 Loader 一行,使 client-module 系统扫描本包并在 `/plugins/dsh-crew-flow/client.js` 提供 bundle。
+  - `android-engineer` —— `android-architecture`、`kotlin-conventions`
+  - `node-engineer` —— `node-backend`、`js-conventions`
+- **expert-hub 面板** —— 一个浏览器半 client 插件(`dsh.client`)。包声明 `dsh.client: { platform: "web", inject: ["slots"] }` 并 ship `./lib/client.js`——一份手写的、符合 `window.__ModuleLoader__.load({ id, factory })` 闭包契约的 bundle。它注册一个 `sidebar.footer.action` 条目:一个"专家库"按钮,点击弹出面板列出内置专家及其描述,并提示 `crew_*` / `expert_memory_*` 工具。host 桩件(`host/expert-hub.js`)给 Loader 一行,使 client-module 系统扫描本包并在 `/plugins/dsh-crew-flow/client.js` 提供 bundle。
 
 ## 安装
 
@@ -46,9 +48,9 @@
 dsh plugin --profile web add <本包路径>
 ```
 
-重启 dsh,开会话时选专家预设(**iOS 工程师** / **后端 Python** / **Web 前端**)。
+重启 dsh,开会话时选专家预设(**iOS 工程师** / **后端 Python** / **Web 前端** / **Android 工程师** / **Node 工程师**)。
 
-三个专家预设会在 dsh 首次以该插件启动时被拷贝到 `$DSH_HOME/.agent-presets/`。
+专家预设会在 dsh 首次以该插件启动时被拷贝到 `$DSH_HOME/.agent-presets/`。
 
 ## 使用
 

@@ -49,8 +49,8 @@ assert.match(clientText, /sidebar\.footer\.action/, 'bundle must register sideba
 assert.match(clientText, /require\(\s*["']react["']\)/, 'bundle must require("react")')
 assert.match(clientText, /require\(\s*["']react\/jsx-runtime["']\)/, 'bundle must require("react/jsx-runtime")')
 
-// Embeds all three expert ids.
-for (const id of ['ios-engineer', 'backend-python', 'web-frontend']) {
+// Embeds all shipped expert ids.
+for (const id of ['ios-engineer', 'backend-python', 'web-frontend', 'android-engineer', 'node-engineer']) {
   assert.ok(clientText.includes(id), `bundle must embed expert id "${id}"`)
 }
 

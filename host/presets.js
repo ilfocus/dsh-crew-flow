@@ -1,6 +1,6 @@
 // dsh-crew-flow preset installer (HOST plane).
 //
-// Copies the three shipped expert presets into $DSH_HOME/.agent-presets/ so
+// Copies the shipped expert presets into $DSH_HOME/.agent-presets/ so
 // dsh's roster offers them. The pattern follows dsh-crew's installPreset
 // (https://github.com/stuarthu/dsh-crew, MIT):
 //   - idempotent: a stamp file records which version of this package wrote a
@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url'
 export const name = 'dsh-crew-flow-presets'
 
 /** The preset ids this package ships, and the folder names they take under `.agent-presets`. */
-const PRESET_IDS = ['ios-engineer', 'backend-python', 'web-frontend']
+const PRESET_IDS = ['ios-engineer', 'backend-python', 'web-frontend', 'android-engineer', 'node-engineer']
 
 /** Stamp file recording which version of this package wrote a preset folder. */
 const STAMP_FILE = '.installed-by-dsh-crew-flow'

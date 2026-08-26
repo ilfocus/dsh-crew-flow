@@ -13,7 +13,7 @@ assert.equal(pkg.type, 'module', 'package is ESM')
 assert.equal(pkg.dsh.bundle.patch, './cordis.patch.yml', 'bundle patch points at cordis.patch.yml')
 
 const presetIds = pkg.dsh.desktop.presets.map((p) => p.id).sort()
-assert.deepEqual(presetIds, ['backend-python', 'ios-engineer', 'web-frontend'], 'desktop presets declared')
+assert.deepEqual(presetIds, ['android-engineer', 'backend-python', 'ios-engineer', 'node-engineer', 'web-frontend'], 'desktop presets declared')
 
 assert.ok(pkg.scripts.test.includes('verify-memory-core.mjs'), 'test script runs the memory-core unit tests')
 assert.ok(pkg.scripts.test.includes('verify-presets.mjs'), 'test script runs preset verification')

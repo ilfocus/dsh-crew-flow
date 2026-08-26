@@ -5,7 +5,7 @@ import { join } from 'node:path'
 
 const ROOT = join(import.meta.dirname, '..', '..')
 const PRESET_ROOT = join(ROOT, 'preset')
-const EXPERTS = ['ios-engineer', 'backend-python', 'web-frontend']
+const EXPERTS = ['ios-engineer', 'backend-python', 'web-frontend', 'android-engineer', 'node-engineer']
 
 let total = 0
 for (const expert of EXPERTS) {

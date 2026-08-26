@@ -19,6 +19,14 @@
         {
           "id": "web-frontend",
           "path": "./preset/web-frontend"
+        },
+        {
+          "id": "android-engineer",
+          "path": "./preset/android-engineer"
+        },
+        {
+          "id": "node-engineer",
+          "path": "./preset/node-engineer"
         }
       ]
     },
@@ -27,7 +35,7 @@
       "inject": ["@deepseek-ai/dsh-client-ui-sidebar"]
     }
   },
-  "description": "DeepSeek Harness (dsh) plugin: a personal coding workbench — expert agent presets (iOS engineer, backend Python, web frontend), a per-project crew config (which experts work on this project), and a per-expert memory wiki (MEMORY.md index + project-notes / conversations / solved / playbooks / progress) so each expert persists its project knowledge in files instead of the LLM context window.",
+  "description": "DeepSeek Harness (dsh) plugin: a personal coding workbench — expert agent presets (iOS engineer, backend Python, web frontend, Android engineer, Node engineer), a per-project crew config (which experts work on this project), and a per-expert memory wiki (MEMORY.md index + project-notes / conversations / solved / playbooks / progress) so each expert persists its project knowledge in files instead of the LLM context window.",
   "keywords": [
     "dsh",
     "dsh-plugin",

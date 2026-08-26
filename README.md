@@ -15,7 +15,8 @@ by the skill-filesystem for that preset's sessions.
 
 ## What it is
 
-- **Expert presets** — `ios-engineer`, `backend-python`, `web-frontend`. Each is
+- **Expert presets** — `ios-engineer`, `backend-python`, `web-frontend`,
+  `android-engineer`, `node-engineer`. Each is
   a dsh agent preset with its own domain persona, built on dsh's `code` preset
   skeleton. They install globally into the dsh roster once, like a role library.
   Pick one when you start a session.
@@ -63,12 +64,14 @@ by the skill-filesystem for that preset's sessions.
   - `ios-engineer` — `ios-architecture`, `swift-conventions`
   - `backend-python` — `python-backend`, `api-design`
   - `web-frontend` — `react-patterns`, `frontend-conventions`
+  - `android-engineer` — `android-architecture`, `kotlin-conventions`
+  - `node-engineer` — `node-backend`, `js-conventions`
 - **Expert-hub panel** — a browser-half client plugin (`dsh.client`). The
   package declares `dsh.client: { platform: "web", inject: ["slots"] }` and
   ships `./lib/client.js` — a hand-written bundle in the
   `window.__ModuleLoader__.load({ id, factory })` closure contract. It
   registers a `sidebar.footer.action` entry: a "专家库" button that opens a
-  modal listing the three shipped experts and their descriptions, with a hint
+  modal listing the shipped experts and their descriptions, with a hint
   about the `crew_*` / `expert_memory_*` tools. The host stub
   (`host/expert-hub.js`) gives the Loader a row so the client-module system
   scans the package and serves the bundle at
@@ -81,9 +84,9 @@ dsh plugin --profile web add <path-to-this-package>
 ```
 
 Restart dsh. Start a session and pick one of the expert presets
-(**iOS 工程师**, **后端 Python**, **Web 前端**).
+(**iOS 工程师**, **后端 Python**, **Web 前端**, **Android 工程师**, **Node 工程师**).
 
-The three expert presets are copied into `$DSH_HOME/.agent-presets/` by the
+The expert presets are copied into `$DSH_HOME/.agent-presets/` by the
 plugin the first time dsh starts with it installed.
 
 ## Usage
